@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEUROVISION — Yapay Zekâ Destekli Akıllı Gözlük ve Yapay Görme Simülasyonu</title>
+  <meta name="description" content="Görme engelli bireyler için bütünleşik yapay görme (Neural Encoder + Fosfen Simülasyonu) ve yapay zekâ sesli asistan gözlüğü 3D sistem sunumu." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- STICKY TOP NAVBAR -->
+  <nav class="top-nav">
+    <div class="container top-nav-inner">
+      <div class="brand">
+        <div class="brand-mark">NV</div>
+        <div>
+          <div class="brand-title">NEUROVISION</div>
+          <div class="brand-sub">Akıllı Gözlük &amp; Yapay Görme Simülasyonu</div>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#bolum-3d" class="nav-link">1. 3D Kafa &amp; Gözlük</a>
+        <a href="#bolum-canli" class="nav-link highlight">2. Canlı Günlük Yaşam</a>
+        <a href="#bolum-mimari" class="nav-link">3. Sistem Mimarisi</a>
+        <a href="#bolum-stack" class="nav-link">4. Teknolojiler &amp; Plan</a>
+        <button id="themeToggleBtn" class="btn" style="padding:0.35rem 0.65rem; font-size:0.75rem;" aria-label="Temayı Değiştir">
+          <span id="themeIcon">☀️</span>
+          <span id="themeText">Açık Tema</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container main-stack">
+
+    <!-- HERO SECTION -->
+    <header class="hero-grid">
+      <div>
+        <div class="eyebrow">Yapay Zekâ · Bilgisayarlı Görü · Nöroteknoloji · Otonom Algılama</div>
+        <h1>Görme Engelli Bireyler İçin Bütünleşik Yapay Görme ve Akıllı Gözlük Sistemi</h1>
+        <p class="lead">
+          NeuroVision yalnızca çevreyi sesli anlatan bir gözlük değildir. Gözlük kamerasından alınan görüntüyü tek bir <strong>Ortak 3B Sahne Modeli</strong>nde işleyerek aynı anda hem <strong>Neural Encoder ile görsel korteks fosfen simülasyonu</strong> üretir hem de <strong>yapay zekâ asistanı</strong> ile günlük yaşam desteği sunar.
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-box">
+          <div class="kpi-val" style="color:var(--primary)">2 Kanal</div>
+          <div class="kpi-lbl">Görsel + İşitsel</div>
+        </div>
+        <div class="card kpi-box">
+          <div class="kpi-val">96 Elektrot</div>
+          <div class="kpi-lbl">V1 Korteks Sim.</div>
+        </div>
+        <div class="card kpi-box">
+          <div class="kpi-val">6 Aşama</div>
+          <div class="kpi-lbl">Modüler Plan</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: 3D HEAD + SMART GLASSES + VISUAL CORTEX                  -->
+    <!-- =================================================================== -->
+    <section id="bolum-3d" class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Bölüm 01 · Ürün ve Nöroarayüz Tasarımı</div>
+          <h2>3D Kafa Üzerinde NeuroVision Donanım ve Sinyal Akışı</h2>
+          <p class="sublead">
+            Modeli fare veya dokunmatik ile 360° döndürün. Gözlükten alınan görüntünün hem açık kulak ses kanalına hem de başın arkasındaki (V1 görsel korteks) elektrot matrisine nasıl aktarıldığını inceleyin.
+          </p>
+        </div>
+
+        <div class="seg-group">
+          <button data-cam="iso" class="cam-btn seg-btn active">3/4 Perspektif</button>
+          <button data-cam="front" class="cam-btn seg-btn">Ön (Gözlük)</button>
+          <button data-cam="side" class="cam-btn seg-btn">Yan (Sinyal Hattı)</button>
+          <button data-cam="back" class="cam-btn seg-btn">Arka (V1 Korteks)</button>
+        </div>
+      </div>
+
+      <div class="sim-3d-grid">
+        <!-- 3D Viewport -->
+        <div class="card viewport-card">
+          <div class="viewport-toolbar">
+            <div class="toolbar-controls">
+              <label>
+                <span>Kafatası Şeffaflığı (X-Ray)</span>
+                <input id="xrayRange" type="range" min="15" max="92" value="62" />
+              </label>
+              <label>
+                <input id="spinCheck" type="checkbox" checked />
+                <span>Otomatik Dönüş</span>
+              </label>
+              <label>
+                <input id="pinLabelsCheck" type="checkbox" checked />
+                <span>3D Etiketler</span>
+              </label>
+            </div>
+            <span>Sürükle: Döndür · Tekerlek: Yakınlaştır</span>
+          </div>
+
+          <div class="canvas-3d-wrap">
+            <canvas id="head3d"></canvas>
+            <div class="viewport-legend">
+              <div class="legend-pill">
+                <span><span class="dot" style="background:#38bdf8"></span>Kamera &rarr; Neural Encoder</span>
+                <span><span class="dot" style="background:#f59e0b"></span>AI Asistan &rarr; Hoparlör</span>
+                <span><span class="dot" style="background:#34d399"></span>V1 Görsel Korteks (96 Kanal)</span>
+              </div>
+              <div class="legend-pill">Noktalara tıklayarak bileşen seçin</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware Inspector -->
+        <div class="inspector-col">
+          <div class="card inspector-detail">
+            <div class="badge-row">
+              <span id="compCategory" class="badge">OPTİK ALGILAMA</span>
+              <span id="compStage" class="mono" style="font-size:0.74rem; color:var(--text-muted)">Aşama 1 &amp; 6</span>
+            </div>
+
+            <h3 id="compName">1. Stereo / RGB Kamera Modülü</h3>
+            <p id="compSummary" class="sublead" style="font-size:0.83rem;"></p>
+
+            <div style="border-top:1px solid var(--border); padding-top:0.65rem;">
+              <div style="font-size:0.75rem; font-weight:700; margin-bottom:0.4rem;">Kullanılan Mimariler &amp; Modeller:</div>
+              <div id="compTechTags" class="tag-list"></div>
+            </div>
+
+            <div id="compEngineeringNote" class="card-subtle" style="padding:0.75rem; font-size:0.76rem; color:var(--text-muted);"></div>
+          </div>
+
+          <div class="comp-selector-grid">
+            <button data-comp="camera" class="comp-btn comp-card-btn active">
+              <div class="comp-card-title">1. Kamera &amp; FOV</div>
+              <div class="comp-card-sub">Çevre Görüntüleme</div>
+            </button>
+            <button data-comp="compute" class="comp-btn comp-card-btn">
+              <div class="comp-card-title">2. İşlem &amp; Aktarım</div>
+              <div class="comp-card-sub">AI + Neural Encoder</div>
+            </button>
+            <button data-comp="mic" class="comp-btn comp-card-btn">
+              <div class="comp-card-title">3. Mikrofon Dizisi</div>
+              <div class="comp-card-sub">Sesli Komut (ASR)</div>
+            </button>
+            <button data-comp="speaker" class="comp-btn comp-card-btn">
+              <div class="comp-card-title">4. Açık Kulak Ses</div>
+              <div class="comp-card-sub">Asistan &amp; Uyarı</div>
+            </button>
+            <button data-comp="power" class="comp-btn comp-card-btn">
+              <div class="comp-card-title">5. Güç Sistemi</div>
+              <div class="comp-card-sub">Dengeli Batarya</div>
+            </button>
+            <button data-comp="cortex" class="comp-btn comp-card-btn">
+              <div class="comp-card-title">6. V1 Korteks Grid</div>
+              <div class="comp-card-sub">96-Kanal Simülasyon</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: INTERACTIVE DAILY LIFE LIVE SIMULATION STUDIO            -->
+    <!-- =================================================================== -->
+    <section id="bolum-canli" class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Bölüm 02 · İnteraktif Günlük Yaşam Stüdyosu</div>
+          <h2>Canlı Günlük Hayat Senaryoları ve Çift Kanallı Çıktı</h2>
+          <p class="sublead">
+            Mutfak sahnesinde bardağı <strong>farenizle sürükleyin</strong>, asistana hazır sesli sorular yöneltin, yanıtı <strong>sesli dinleyin (TTS)</strong> veya <strong>gerçek bilgisayar kameranızı açarak</strong> canlı fosfen simülasyonunu test edin!
+          </p>
+        </div>
+
+        <div class="seg-group">
+          <button id="speakBtn" class="btn">
+            <span>🔊</span>
+            <span>Asistanı Sesli Dinle</span>
+          </button>
+          <button id="webcamBtn" class="btn btn-primary">
+            <span>📷</span>
+            <span id="webcamBtnText">Gerçek Kamerayı Aç (Canlı Test)</span>
+          </button>
+          <video id="hiddenWebcam" playsinline muted class="hidden"></video>
+        </div>
+      </div>
+
+      <!-- 4 Daily Life Scenario Cards -->
+      <div class="scene-tabs-grid">
+        <button data-scene="kitchen" class="scene-tab scene-card-btn active">
+          <div class="scene-title">1. Mutfakta Eşya Bulma</div>
+          <div class="scene-sub">Bardağı sürükle · Mesafe &amp; Yönlendirme</div>
+        </button>
+        <button data-scene="street" class="scene-tab scene-card-btn">
+          <div class="scene-title">2. Sokakta Hareket &amp; Tehlike</div>
+          <div class="scene-sub">Araç hızı · Optical Flow · Proaktif Uyarı</div>
+        </button>
+        <button data-scene="document" class="scene-tab scene-card-btn">
+          <div class="scene-title">3. Belge &amp; Reçete Okuma</div>
+          <div class="scene-sub">Canlı OCR tarama · Paragraf seçimi</div>
+        </button>
+        <button data-scene="room" class="scene-tab scene-card-btn">
+          <div class="scene-title">4. Yeni Odayı Tanıma (SLAM)</div>
+          <div class="scene-sub">3B haritalama · Engel &amp; Kapı koridoru</div>
+        </button>
+      </div>
+
+      <!-- Live Lab Workspace -->
+      <div class="card lab-card">
+        <div class="lab-topbar">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+            <strong>Kullanıcı Sesli Komutları:</strong>
+            <div id="quickPrompts" class="seg-group"></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem;">
+            <label>
+              <span style="color:var(--text-muted)">Neural Encoder:</span>
+              <select id="encoderModeSelect" class="select-input">
+                <option value="hybrid">Hibrit (Önem + Derinlik + Kenar)</option>
+                <option value="saliency">Önem Tabanlı (Saliency Priority)</option>
+                <option value="edge">Yapısal Kenar (Contour / Feature)</option>
+                <option value="motion">Zamansal Hareket (Motion Pulse)</option>
+              </select>
+            </label>
+            <label>
+              <span style="color:var(--text-muted)">Elektrot:</span>
+              <select id="gridResSelect" class="select-input mono">
+                <option value="12">12×9 (108ch)</option>
+                <option value="16" selected>16×12 (192ch)</option>
+                <option value="24">24×18 (Yüksek)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="lab-screens-grid">
+          <!-- Screen 1: Camera + AI Detection -->
+          <div class="screen-col">
+            <div class="screen-header">
+              <strong><span class="dot" style="background:#38bdf8"></span>Gözlük Kamerası + AI Algılama (YOLO / Depth / Flow)</strong>
+              <span id="interactionHint" style="color:var(--primary); font-weight:600;">İpucu: Bardağı sürükleyin!</span>
+            </div>
+            <div class="screen-frame">
+              <canvas id="povCanvas" width="480" height="360"></canvas>
+            </div>
+          </div>
+
+          <!-- Screen 2: Cortical Phosphene Simulation -->
+          <div class="screen-col">
+            <div class="screen-header">
+              <strong><span class="dot" style="background:#34d399"></span>Kanal 1: Görsel Korteks Fosfen Simülasyonu</strong>
+              <span id="activeChannelReadout" class="mono" style="color:var(--text-muted)">Aktif: --</span>
+            </div>
+            <div class="screen-frame">
+              <canvas id="phosSimCanvas" width="400" height="300"></canvas>
+            </div>
+          </div>
+
+          <!-- Column 3: Shared Scene Model + Voice Assistant -->
+          <div class="assistant-col">
+            <div class="card-subtle assistant-panel">
+              <div style="display:flex; flex-direction:column; gap:0.55rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:0.78rem; color:var(--primary)">Kanal 2 · AI Kişisel Asistan</strong>
+                  <span class="mono" style="font-size:0.72rem; color:var(--text-muted)">42 ms</span>
+                </div>
+
+                <div class="dialogue-box">
+                  <div class="dialogue-lbl">Kullanıcı Sorusu / Tetik:</div>
+                  <div id="liveUserUtterance" style="font-weight:700;">"Bardağımı bul."</div>
+                </div>
+
+                <div class="dialogue-box">
+                  <div class="dialogue-lbl">Sesli Yanıt (TTS):</div>
+                  <div id="liveAssistantSpeech" style="font-weight:500;"></div>
+                </div>
+              </div>
+
+              <div class="telemetry-list">
+                <div class="telemetry-row">
+                  <span style="color:var(--text-muted)">En Yakın Nesne Mesafesi</span>
+                  <span id="metricDistance" class="mono" style="font-weight:700;">0.65 m</span>
+                </div>
+                <div class="telemetry-row">
+                  <span style="color:var(--text-muted)">Çarpışma / Tehlike Riski</span>
+                  <span id="metricRisk" class="mono" style="font-weight:700;">Düşük</span>
+                </div>
+                <div class="telemetry-row">
+                  <span style="color:var(--text-muted)">Bilgi Koruma Oranı</span>
+                  <span id="metricRetention" class="mono" style="font-weight:700;">89%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-subtle json-box mono">
+              <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-family:Inter,sans-serif;">
+                <span>Ortak Sahne Modeli (Canlı):</span>
+                <span>JSON</span>
+              </div>
+              <pre id="liveSceneModel"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: SYSTEM ARCHITECTURE                                      -->
+    <!-- =================================================================== -->
+    <section id="bolum-mimari" class="section-block">
+      <div>
+        <div class="eyebrow">Bölüm 03 · Yazılım ve Sinyal Mimarisi</div>
+        <h2>Hangi Mimariler Nasıl Birlikte Çalışacak?</h2>
+        <p class="sublead">
+          NeuroVision'da yapay görme modülü ve sesli yapay zekâ asistanı ayrı ürünler değildir; tek bir <strong>Ortak 3B Sahne Modeli</strong> üzerinden eşzamanlı çalışır.
+        </p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="card arch-step">
+          <span class="mono" style="font-size:0.72rem; color:var(--text-muted)">KATMAN 01</span>
+          <h3>Çoklu Sensör Girişi</h3>
+          <p class="sublead" style="font-size:0.8rem;">Gözlük üzerindeki kamera (RGB / ileride Stereo) ve yönlü mikrofon ham görsel-işitsel veriyi düşük gecikmeyle toplar.</p>
+          <div class="tag-list"><span class="tag">OpenCV</span><span class="tag">30–60 FPS</span></div>
+        </div>
+
+        <div class="card arch-step">
+          <span class="mono" style="font-size:0.72rem; color:var(--text-muted)">KATMAN 02</span>
+          <h3>Algılama &amp; 3B Anlama</h3>
+          <p class="sublead" style="font-size:0.8rem;">YOLO ile nesneler, Segmentation ile sınırlar, Depth Estimation ile uzaklık, Optical Flow ile hız ve SLAM ile 3B harita çıkarılır.</p>
+          <div class="tag-list"><span class="tag">PyTorch</span><span class="tag">YOLO</span><span class="tag">Open3D</span></div>
+        </div>
+
+        <div class="card arch-step">
+          <span class="mono" style="font-size:0.72rem; color:var(--text-muted)">KATMAN 03</span>
+          <h3>Ortak Sahne Modeli</h3>
+          <p class="sublead" style="font-size:0.8rem;">Nesne kimlikleri, 3B koordinatlar, hareket vektörleri, OCR metinleri ve önem (saliency) skorları tek veri yapısında tutulur.</p>
+          <div class="tag-list"><span class="tag">Scene Graph</span><span class="tag">Saliency Map</span></div>
+        </div>
+
+        <div class="card arch-step">
+          <span class="mono" style="font-size:0.72rem; color:var(--text-muted)">KATMAN 04</span>
+          <h3>Çift Kanallı Çıktı</h3>
+          <p class="sublead" style="font-size:0.8rem;"><strong>Görsel Kanal:</strong> Neural Encoder &rarr; Elektrot Haritalama &rarr; Fosfen.<br/><strong>İşitsel Kanal:</strong> VLM/LLM &rarr; TTS Sesli Yanıt.</p>
+          <div class="tag-list"><span class="tag">Dynaphos</span><span class="tag">VLM + Whisper</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:1.35rem;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <h3>Projenin Özgün Araştırma Çekirdeği: Neural Encoder Kodlama Yöntemleri</h3>
+          <span style="font-size:0.76rem; color:var(--text-muted)">Milyonlarca Piksel &rarr; Sınırlı Elektrot Kapasitesi</span>
+        </div>
+        <div class="encoder-methods-grid">
+          <div class="card-subtle" style="padding:0.9rem;">
+            <strong style="font-size:0.82rem;">1. Anlamsal &amp; Önem Kodlama</strong>
+            <p class="sublead" style="font-size:0.76rem; margin-top:0.3rem;">Arka plan gürültüsünü eleyip kullanıcının aradığı nesneyi veya tehlikeyi yüksek parlaklıkla önceliklendirir.</p>
+          </div>
+          <div class="card-subtle" style="padding:0.9rem;">
+            <strong style="font-size:0.82rem;">2. 3B Mekânsal &amp; Derinlik</strong>
+            <p class="sublead" style="font-size:0.76rem; margin-top:0.3rem;">Yakın nesneleri daha büyük ve yoğun fosfen kümeleriyle, uzak nesneleri daha seyrek uyarıyla temsil eder.</p>
+          </div>
+          <div class="card-subtle" style="padding:0.9rem;">
+            <strong style="font-size:0.82rem;">3. Dinamik Zamansal (Temporal)</strong>
+            <p class="sublead" style="font-size:0.76rem; margin-top:0.3rem;">Elektrotları sıralı uyararak (Dynamic Stimulation) harf, şekil ve hareket yönü algısını güçlendirir.</p>
+          </div>
+          <div class="card-subtle" style="padding:0.9rem;">
+            <strong style="font-size:0.82rem;">4. Kişiye Özel Haritalama</strong>
+            <p class="sublead" style="font-size:0.76rem; margin-top:0.3rem;">Her bireyin fosfen algısı farklı olacağından kalibrasyon parametreleriyle uyarlanabilir (Patient-Specific) yapı sunar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: TECH STACK, ROADMAP & HARDWARE                           -->
+    <!-- =================================================================== -->
+    <section id="bolum-stack" class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Bölüm 04 · Ekip Yol Haritası ve Gereksinimler</div>
+          <h2>Projeyi Geliştirmek İçin Neler Gerekli?</h2>
+          <p class="sublead">Düşük bütçeyle hemen başlanabilecek yazılım/mimari listesi, donanım gereksinimleri ve 6 aşamalı geliştirme planı.</p>
+        </div>
+
+        <div class="seg-group">
+          <button data-plan="stack" class="plan-btn seg-btn active">Yazılım &amp; Mimariler</button>
+          <button data-plan="roadmap" class="plan-btn seg-btn">6 Aşamalı Plan</button>
+          <button data-plan="budget" class="plan-btn seg-btn">Donanım &amp; Sınırlar</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Software Stack -->
+      <div id="plan-stack" class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alt Sistem</th>
+              <th>Önerilen Mimari / Kütüphane</th>
+              <th>Geliştirici Görevi &amp; Kullanım Şekli</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Görüntü &amp; Nesne Algılama</strong></td>
+              <td class="mono">Python, OpenCV, PyTorch, YOLOv8/v11, SAM / SegFormer</td>
+              <td style="color:var(--text-muted)">Gerçek zamanlı nesne ve insan tespiti, piksel bazlı nesne sınırlarının (segmentation) çıkarılması.</td>
+            </tr>
+            <tr>
+              <td><strong>Derinlik &amp; Hareket Analizi</strong></td>
+              <td class="mono">Depth Anything / MiDaS, RAFT Optical Flow, ByteTrack</td>
+              <td style="color:var(--text-muted)">Tek kameradan bağıl derinlik tahmini, yaklaşan araç/nesne hızı ve yön vektörlerinin takibi.</td>
+            </tr>
+            <tr>
+              <td><strong>3B Haritalama &amp; Metin</strong></td>
+              <td class="mono">Open3D, ORB-SLAM3, PaddleOCR / EasyOCR</td>
+              <td style="color:var(--text-muted)">Oda içi 3B nokta bulutu oluşturma, belge/reçete/tabela metinlerini paragraf düzeyinde okuma.</td>
+            </tr>
+            <tr>
+              <td><strong>Sesli Yapay Zekâ Asistanı</strong></td>
+              <td class="mono">Whisper (ASR), VLM / LLM, Piper / Coqui TTS</td>
+              <td style="color:var(--text-muted)">Doğal dil komutlarını anlama, Ortak Sahne Modeli üzerinden görsel soru-cevap ve düşük gecikmeli seslendirme.</td>
+            </tr>
+            <tr>
+              <td><strong>Neural Encoder &amp; Simülasyon</strong></td>
+              <td class="mono">NumPy, SciPy, PyTorch, Dynaphos, OpenGL / Unity</td>
+              <td style="color:var(--text-muted)">Sahne modelini elektrot uyarım dizilerine dönüştürme ve biyolojik tabanlı fosfen parlaklık/dağılım simülasyonu.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tab 2: 6-Phase Plan -->
+      <div id="plan-roadmap" class="roadmap-grid hidden">
+        <div class="card" style="padding:1.15rem;">
+          <div class="mono" style="font-size:0.74rem; color:var(--primary); font-weight:700;">AŞAMA 01</div>
+          <h3 style="margin:0.25rem 0 0.4rem;">Temel Görüntü İşleme Altyapısı</h3>
+          <p class="sublead" style="font-size:0.78rem;">Python + OpenCV video akışı, YOLO nesne tespiti, segmentasyon maskeleri, temel renk ve şekil çıkarımı.</p>
+        </div>
+        <div class="card" style="padding:1.15rem;">
+          <div class="mono" style="font-size:0.74rem; color:var(--primary); font-weight:700;">AŞAMA 02</div>
+          <h3 style="margin:0.25rem 0 0.4rem;">Hareket ve 3B Çevre Analizi</h3>
+          <p class="sublead" style="font-size:0.78rem;">Object Tracking, Optical Flow hız analizi, Monocular Depth tahmini ve 3B sahne koordinatlarının hesaplanması.</p>
+        </div>
+        <div class="card" style="padding:1.15rem;">
+          <div class="mono" style="font-size:0.74rem; color:var(--primary); font-weight:700;">AŞAMA 03</div>
+          <h3 style="margin:0.25rem 0 0.4rem;">Yapay Zekâ Sesli Asistan</h3>
+          <p class="sublead" style="font-size:0.78rem;">Whisper ASR entegrasyonu, VLM/LLM ile sahne yorumlama, OCR belge okuma ve TTS sesli yanıt sistemi.</p>
+        </div>
+        <div class="card" style="padding:1.15rem;">
+          <div class="mono" style="font-size:0.74rem; color:var(--primary); font-weight:700;">AŞAMA 04</div>
+          <h3 style="margin:0.25rem 0 0.4rem;">Neural Encoder &amp; Fosfen Simülasyonu</h3>
+          <p class="sublead" style="font-size:0.78rem;">Uzamsal/zamansal kodlama algoritmaları, elektrot haritalama ve Dynaphos tabanlı karşılaştırmalı simülasyon.</p>
+        </div>
+        <div class="card" style="padding:1.15rem;">
+          <div class="mono" style="font-size:0.74rem; color:var(--primary); font-weight:700;">AŞAMA 05</div>
+          <h3 style="margin:0.25rem 0 0.4rem;">Bütünleşik Çift Kanal Sistemi</h3>
+          <p class="sublead" style="font-size:0.78rem;">Ortak Sahne Modeli üzerinde AI Asistan ve Neural Encoder'ın gerçek zamanlı, düşük gecikmeli senkronizasyonu.</p>
+        </div>
+        <div class="card" style="padding:1.15rem;">
+          <div class="mono" style="font-size:0.74rem; color:var(--primary); font-weight:700;">AŞAMA 06</div>
+          <h3 style="margin:0.25rem 0 0.4rem;">Giyilebilir Gözlük Prototipi</h3>
+          <p class="sublead" style="font-size:0.78rem;">Kamera, mikrofon ve açık kulak hoparlörlerin gözlük çerçevesine entegrasyonu; telefon/PC bağlantısı ve güç optimizasyonu.</p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Budget & Boundaries -->
+      <div id="plan-budget" class="roadmap-grid hidden">
+        <div class="card" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">İlk Aşama: Sıfır Ek Donanım Maliyeti</h3>
+          <p class="sublead" style="font-size:0.8rem;">Yazılım mimarisi, Neural Encoder ve fosfen simülasyonu için özel donanım zorunlu değildir. Mevcut bilgisayar, telefon kamerası ve açık kaynak kütüphanelerle (Dynaphos, BionicVisionXR, PyTorch) hemen geliştirilebilir.</p>
+        </div>
+        <div class="card" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">Prototip Aşaması: Gözlük Donanımı</h3>
+          <p class="sublead" style="font-size:0.8rem;">İlerleyen aşamada hafif kamera modülü, mikrofon, açık kulak hoparlör ve gözlük çerçevesi kullanılır. Ağır yapay zekâ işlemleri kablosuz/kablolu olarak telefona veya bilgisayara aktarılır.</p>
+        </div>
+        <div class="card" style="padding:1.25rem;">
+          <h3 style="margin-bottom:0.4rem;">Klinik ve Bilimsel Sınırlar</h3>
+          <p class="sublead" style="font-size:0.8rem;">Gözlükteki ses bileşenleri görsel korteksi uyarmaz. Gerçek kortikal implant ve insan denemeleri klinik/etik izin gerektiren ayrı bir biyomedikal aşamadır; bu proje yazılım, kodlama ve simülasyon altyapısını kurar.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>NEUROVISION</strong> — Araştırma ve Mühendislik Simülasyon Platformu · Referanslar: Dobelle Eye, Orion Cortical Prosthesis, Dynamic Stimulation of Visual Cortex, Dynaphos, BionicVisionXR.
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
