@@ -1,20 +1,27 @@
 // =========================================================================
-// THEME SWITCHER (DARK / LIGHT)
+// THEME & PRESENTATION FULLSCREEN CONTROLS
 // =========================================================================
 const themeBtn = document.getElementById('themeToggleBtn');
 const themeIcon = document.getElementById('themeIcon');
-const themeText = document.getElementById('themeText');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
 
 themeBtn.addEventListener('click', () => {
   const html = document.documentElement;
   const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   html.setAttribute('data-theme', next);
   themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
-  themeText.textContent = next === 'dark' ? 'Açık Tema' : 'Koyu Tema';
+});
+
+fullscreenBtn.addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
 });
 
 // =========================================================================
-// PART 1: VOLUMETRIC 3D SHADED HEAD + SMART GLASSES + V1 CORTEX ENGINE
+// PART 1: HIGH-DETAIL 3D ANATOMICAL HEAD + SMART GLASSES + V1 CORTEX
 // =========================================================================
 const headCanvas = document.getElementById('head3d');
 const hCtx = headCanvas.getContext('2d');
@@ -80,7 +87,7 @@ function selectComponent(key) {
   document.getElementById('compSummary').textContent = c.summary;
   document.getElementById('compEngineeringNote').textContent = c.note;
   document.getElementById('compTechTags').innerHTML = c.tags
-    .map(t => `<span class="tag">${t}</span>`)
+    .map(t => `<span class="tech-chip">${t}</span>`)
     .join('');
   document.querySelectorAll('.comp-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.comp === key);
@@ -91,36 +98,46 @@ document.querySelectorAll('.comp-btn').forEach(b => {
 });
 selectComponent('camera');
 
-// Build triangulated anatomical 3D head mesh
+// High-resolution anatomical head + neck/shoulders silhouette mesh
 const headMeshTris = [];
-(function buildAnatomicalHead() {
+(function buildHighResHead() {
   const rings = [
-    { y: -102, rx: 38, rz: 40, zOff: -10 },
-    { y: -80,  rx: 42, rz: 45, zOff: -6 },
-    { y: -56,  rx: 52, rz: 62, zOff: 10 },
-    { y: -32,  rx: 60, rz: 74, zOff: 12 },
-    { y: -8,   rx: 65, rz: 79, zOff: 10 },
-    { y: 12,   rx: 68, rz: 83, zOff: 6 },
-    { y: 36,   rx: 70, rz: 86, zOff: 3 },
-    { y: 62,   rx: 66, rz: 83, zOff: -2 },
-    { y: 86,   rx: 53, rz: 68, zOff: -5 },
-    { y: 104,  rx: 30, rz: 38, zOff: -6 },
-    { y: 112,  rx: 6,  rz: 8,  zOff: -6 }
+    { y: -128, rx: 78, rz: 48, zOff: -12 }, // upper shoulder base
+    { y: -108, rx: 46, rz: 42, zOff: -10 }, // lower neck
+    { y: -88,  rx: 40, rz: 42, zOff: -8 },  // mid neck
+    { y: -68,  rx: 45, rz: 52, zOff: 2 },   // under chin
+    { y: -50,  rx: 53, rz: 65, zOff: 12 },  // jawline
+    { y: -30,  rx: 60, rz: 75, zOff: 13 },  // mouth
+    { y: -10,  rx: 65, rz: 80, zOff: 11 },  // cheekbones
+    { y: 12,   rx: 68, rz: 84, zOff: 7 },   // eyes & nose bridge
+    { y: 34,   rx: 70, rz: 86, zOff: 3 },   // brow ridge
+    { y: 58,   rx: 67, rz: 84, zOff: -1 },  // forehead
+    { y: 80,   rx: 57, rz: 74, zOff: -4 },  // upper cranium
+    { y: 98,   rx: 40, rz: 52, zOff: -6 },  // dome
+    { y: 110,  rx: 20, rz: 26, zOff: -6 },  // crown
+    { y: 114,  rx: 4,  rz: 5,  zOff: -6 }   // apex
   ];
-  const segs = 28;
+  const segs = 36;
   const grid = rings.map(r => {
     const row = [];
     for (let i = 0; i < segs; i++) {
       const a = (i / segs) * Math.PI * 2;
       let x = Math.sin(a) * r.rx;
       let z = Math.cos(a) * r.rz + r.zOff;
+
+      // Sculpted nose bridge & tip
       const frontness = Math.max(0, Math.cos(a));
-      if (r.y >= -12 && r.y <= 20 && frontness > 0.86) {
-        const noseFactor = (frontness - 0.86) / 0.14;
-        z += noseFactor * (r.y === 12 ? 12 : 16);
+      if (r.y >= -12 && r.y <= 24 && frontness > 0.87) {
+        const nf = (frontness - 0.87) / 0.13;
+        z += nf * (r.y === -10 ? 18 : 13);
       }
-      if (r.y === 12 && Math.abs(Math.sin(a)) > 0.25 && Math.abs(Math.sin(a)) < 0.65 && Math.cos(a) > 0.7) {
-        z -= 5;
+      // Subtle eye socket contour
+      if (r.y === 12 && Math.abs(Math.sin(a)) > 0.22 && Math.abs(Math.sin(a)) < 0.62 && Math.cos(a) > 0.72) {
+        z -= 5.5;
+      }
+      // Subtle ear contour on sides
+      if ((r.y === -10 || r.y === 12) && Math.abs(Math.abs(Math.sin(a)) - 0.98) < 0.06 && Math.abs(z) < 18) {
+        x += Math.sign(x) * 5.5;
       }
       row.push([x, r.y, z]);
     }
@@ -137,36 +154,38 @@ const headMeshTris = [];
   }
 })();
 
+// Volumetric Brain Gyri Points + V1 Occipital Lobe
 const brainNodes = [];
-for (let lat = -0.55; lat <= 1.25; lat += 0.28) {
-  for (let lon = 0; lon < Math.PI * 2; lon += 0.28) {
+for (let lat = -0.55; lat <= 1.25; lat += 0.24) {
+  for (let lon = 0; lon < Math.PI * 2; lon += 0.24) {
     const r = 51;
-    const gyri = 1 + 0.05 * Math.sin(lon * 6) * Math.cos(lat * 5);
-    const x = Math.sin(lon) * Math.cos(lat) * r * 0.90 * gyri;
-    const y = 38 + Math.sin(lat) * r * 0.80 * gyri;
-    const z = -5 + Math.cos(lon) * Math.cos(lat) * r * 1.14 * gyri;
+    const fold = 1 + 0.055 * Math.sin(lon * 7) * Math.cos(lat * 6);
+    const x = Math.sin(lon) * Math.cos(lat) * r * 0.90 * fold;
+    const y = 39 + Math.sin(lat) * r * 0.80 * fold;
+    const z = -5 + Math.cos(lon) * Math.cos(lat) * r * 1.15 * fold;
     const v1 = z < -36 && y > 10 && y < 60;
     brainNodes.push({ p: [x, y, z], v1 });
   }
 }
 
+// 96-Channel Microelectrode Array on V1
 const v1Electrodes = [];
 for (let r = 0; r < 8; r++) {
   for (let c = 0; c < 12; c++) {
-    const u = (c - 5.5) * 5.2;
-    const v = 18 + r * 4.8;
-    const z = -65 + (u * u) * 0.009 + Math.abs(v - 36) * 0.11;
+    const u = (c - 5.5) * 5.1;
+    const v = 18 + r * 4.7;
+    const z = -66 + (u * u) * 0.009 + Math.abs(v - 36) * 0.11;
     v1Electrodes.push({ p: [u, v, z], idx: r * 12 + c });
   }
 }
 
-let targetRotY = 0.58, targetRotX = 0.14;
-let curRotY = 0.58, curRotX = 0.14;
-let camZoom = 1.04;
+let targetRotY = 0.56, targetRotX = 0.13;
+let curRotY = 0.56, curRotX = 0.13;
+let camZoom = 1.02;
 let dragging3d = false, prevX = 0, prevY = 0;
 let autoSpin = true;
 let show3dLabels = true;
-let xrayFactor = 0.62;
+let xrayFactor = 0.64;
 let clock3d = 0;
 let clickablePins = [];
 
@@ -175,9 +194,9 @@ document.getElementById('spinCheck').addEventListener('change', e => autoSpin = 
 document.getElementById('pinLabelsCheck').addEventListener('change', e => show3dLabels = e.target.checked);
 
 const CAM_ANGLES = {
-  iso:   { rx: 0.14, ry: 0.58 },
-  front: { rx: 0.06, ry: 0.0 },
-  side:  { rx: 0.08, ry: 1.54 },
+  iso:   { rx: 0.13, ry: 0.56 },
+  front: { rx: 0.05, ry: 0.0 },
+  side:  { rx: 0.07, ry: 1.54 },
   back:  { rx: 0.14, ry: 3.14 }
 };
 document.querySelectorAll('.cam-btn').forEach(btn => {
@@ -199,7 +218,7 @@ headCanvas.addEventListener('pointerdown', e => {
   const mx = e.clientX - rect.left;
   const my = e.clientY - rect.top;
   for (const pin of clickablePins) {
-    if ((mx - pin.x) ** 2 + (my - pin.y) ** 2 < 260) {
+    if ((mx - pin.x) ** 2 + (my - pin.y) ** 2 < 280) {
       selectComponent(pin.key);
       break;
     }
@@ -208,14 +227,14 @@ headCanvas.addEventListener('pointerdown', e => {
 window.addEventListener('pointermove', e => {
   if (!dragging3d) return;
   targetRotY += (e.clientX - prevX) * 0.008;
-  targetRotX = Math.max(-1.0, Math.min(1.0, targetRotX + (e.clientY - prevY) * 0.008));
+  targetRotX = Math.max(-0.95, Math.min(0.95, targetRotX + (e.clientY - prevY) * 0.008));
   prevX = e.clientX;
   prevY = e.clientY;
 });
 window.addEventListener('pointerup', () => dragging3d = false);
 headCanvas.addEventListener('wheel', e => {
   e.preventDefault();
-  camZoom = Math.max(0.72, Math.min(1.65, camZoom - e.deltaY * 0.001));
+  camZoom = Math.max(0.74, Math.min(1.65, camZoom - e.deltaY * 0.001));
 }, { passive: false });
 
 function proj3D(pt, w, h) {
@@ -225,10 +244,10 @@ function proj3D(pt, w, h) {
   const z1 = pt[0] * sy + pt[2] * cy;
   const y2 = pt[1] * cx - z1 * sx;
   const z2 = pt[1] * sx + z1 * cx;
-  const fov = 470 * camZoom;
-  const dist = 420;
+  const fov = 475 * camZoom;
+  const dist = 430;
   const s = fov / (dist - z2);
-  return { x: w * 0.5 + x1 * s, y: h * 0.53 - y2 * s, z: z2, s, rx: x1, ry: y2, rz: z2 };
+  return { x: w * 0.5 + x1 * s, y: h * 0.50 - y2 * s, z: z2, s, rx: x1, ry: y2, rz: z2 };
 }
 
 function render3DHead() {
@@ -242,35 +261,47 @@ function render3DHead() {
   hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   hCtx.clearRect(0, 0, w, h);
 
-  if (autoSpin && !dragging3d) targetRotY += 0.004;
-  curRotY += (targetRotY - curRotY) * 0.12;
-  curRotX += (targetRotX - curRotX) * 0.12;
+  if (autoSpin && !dragging3d) targetRotY += 0.0038;
+  curRotY += (targetRotY - curRotY) * 0.11;
+  curRotX += (targetRotX - curRotX) * 0.11;
   clock3d += 0.035;
 
-  // 1. Brain & V1 Occipital Region
+  // Subtle floor reference halo
+  hCtx.beginPath();
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    const pr = proj3D([Math.sin(a) * 95, -132, Math.cos(a) * 95 - 8], w, h);
+    if (i === 0) hCtx.moveTo(pr.x, pr.y);
+    else hCtx.lineTo(pr.x, pr.y);
+  }
+  hCtx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+  hCtx.lineWidth = 1;
+  hCtx.stroke();
+
+  // 1. Internal Brain Nodes
   for (const bn of brainNodes) {
     const p = proj3D(bn.p, w, h);
-    const depthAlpha = Math.max(0.18, Math.min(1, (p.z + 110) / 190));
+    const depthAlpha = Math.max(0.16, Math.min(1, (p.z + 110) / 190));
     hCtx.beginPath();
-    hCtx.arc(p.x, p.y, bn.v1 ? 2.8 * p.s * 0.85 : 2.0 * p.s * 0.8, 0, Math.PI * 2);
+    hCtx.arc(p.x, p.y, bn.v1 ? 2.7 * p.s * 0.85 : 1.85 * p.s * 0.8, 0, Math.PI * 2);
     hCtx.fillStyle = bn.v1
-      ? `rgba(52, 211, 153, ${(0.35 + xrayFactor * 0.55) * depthAlpha})`
-      : `rgba(125, 211, 252, ${(0.12 + xrayFactor * 0.28) * depthAlpha})`;
+      ? `rgba(52, 211, 153, ${(0.36 + xrayFactor * 0.56) * depthAlpha})`
+      : `rgba(125, 211, 252, ${(0.10 + xrayFactor * 0.25) * depthAlpha})`;
     hCtx.fill();
   }
 
-  // 2. 96-Electrode Array
+  // 2. 96-Channel V1 Microelectrode Array
   for (const el of v1Electrodes) {
     const p = proj3D(el.p, w, h);
-    const lit = Math.sin(clock3d * 3.0 - el.idx * 0.25) > 0.35;
+    const lit = Math.sin(clock3d * 3.2 - el.idx * 0.24) > 0.36;
     hCtx.beginPath();
-    hCtx.arc(p.x, p.y, lit ? 2.6 * p.s * 0.9 : 1.3, 0, Math.PI * 2);
-    hCtx.fillStyle = lit ? 'rgba(110, 231, 183, 0.95)' : 'rgba(52, 211, 153, 0.28)';
+    hCtx.arc(p.x, p.y, lit ? 2.5 * p.s * 0.92 : 1.25, 0, Math.PI * 2);
+    hCtx.fillStyle = lit ? 'rgba(110, 231, 183, 0.96)' : 'rgba(52, 211, 153, 0.26)';
     hCtx.fill();
   }
 
-  // 3. Shaded Translucent Anatomical Head Shell
-  const skinOpacity = Math.max(0.08, (1 - xrayFactor * 0.78) * 0.72);
+  // 3. Phong/Rim Shaded Translucent Anatomical Shell
+  const skinOpacity = Math.max(0.08, (1 - xrayFactor * 0.78) * 0.76);
   const sortedTris = [];
   for (const tri of headMeshTris) {
     const a = proj3D(tri[0], w, h);
@@ -285,8 +316,8 @@ function render3DHead() {
     let nz = ux * vy - uy * vx;
     const len = Math.hypot(nx, ny, nz) || 1;
     nx /= len; ny /= len; nz /= len;
-    const light = Math.max(0.15, nx * 0.35 + ny * 0.45 + nz * 0.82);
-    const rim = Math.pow(1 - Math.abs(nz), 2.2);
+    const light = Math.max(0.14, nx * 0.36 + ny * 0.46 + nz * 0.81);
+    const rim = Math.pow(1 - Math.abs(nz), 2.4);
     sortedTris.push({ a, b, c, z: (a.z + b.z + c.z) / 3, light, rim });
   }
   sortedTris.sort((t1, t2) => t1.z - t2.z);
@@ -297,19 +328,19 @@ function render3DHead() {
     hCtx.lineTo(t.b.x, t.b.y);
     hCtx.lineTo(t.c.x, t.c.y);
     hCtx.closePath();
-    const r = Math.round(30 + t.light * 75 + t.rim * 50);
-    const g = Math.round(52 + t.light * 105 + t.rim * 85);
-    const b = Math.round(82 + t.light * 135 + t.rim * 110);
+    const r = Math.round(24 + t.light * 72 + t.rim * 58);
+    const g = Math.round(46 + t.light * 102 + t.rim * 96);
+    const b = Math.round(78 + t.light * 136 + t.rim * 120);
     hCtx.fillStyle = `rgba(${r},${g},${b},${skinOpacity})`;
     hCtx.fill();
-    hCtx.strokeStyle = `rgba(148, 163, 184, ${skinOpacity * 0.28})`;
-    hCtx.lineWidth = 0.6;
+    hCtx.strokeStyle = `rgba(148, 163, 184, ${skinOpacity * 0.20})`;
+    hCtx.lineWidth = 0.5;
     hCtx.stroke();
   }
 
-  // 4. Smart Glasses Visor + Temple Arms
-  const leftLens = [[-11, 23, 89], [-55, 25, 83], [-58, 5, 81], [-14, 5, 87]];
-  const rightLens = [[11, 23, 89], [55, 25, 83], [58, 5, 81], [14, 5, 87]];
+  // 4. Industrial-Design Smart Glasses (Lenses + Specular Glint + Sculpted Arms)
+  const leftLens = [[-10, 23, 90], [-54, 25, 84], [-57, 6, 82], [-13, 6, 88]];
+  const rightLens = [[10, 23, 90], [54, 25, 84], [57, 6, 82], [13, 6, 88]];
   [leftLens, rightLens].forEach(poly => {
     hCtx.beginPath();
     poly.forEach((pt, idx) => {
@@ -318,17 +349,18 @@ function render3DHead() {
       else hCtx.lineTo(p.x, p.y);
     });
     hCtx.closePath();
-    hCtx.fillStyle = 'rgba(56, 189, 248, 0.20)';
+    hCtx.fillStyle = 'rgba(56, 189, 248, 0.22)';
     hCtx.fill();
     hCtx.strokeStyle = '#38bdf8';
-    hCtx.lineWidth = 3;
+    hCtx.lineWidth = 2.8;
     hCtx.stroke();
   });
 
+  // Metallic Frame & Temple Arms
   const frameStrokes = [
-    [[-11, 20, 89], [0, 22, 92], [11, 20, 89]],
-    [[-56, 20, 82], [-69, 20, 36], [-67, 17, -28], [-59, 6, -42]],
-    [[56, 20, 82], [69, 20, 36], [67, 17, -28], [59, 6, -42]]
+    [[-54, 25, 84], [-10, 23, 90], [0, 24, 93], [10, 23, 90], [54, 25, 84]],
+    [[-55, 21, 83], [-69, 20, 38], [-68, 17, -26], [-60, 6, -42]],
+    [[55, 21, 83], [69, 20, 38], [68, 17, -26], [60, 6, -42]]
   ];
   hCtx.lineCap = 'round';
   hCtx.lineJoin = 'round';
@@ -339,22 +371,34 @@ function render3DHead() {
       if (i === 0) hCtx.moveTo(p.x, p.y);
       else hCtx.lineTo(p.x, p.y);
     });
-    hCtx.strokeStyle = '#e2e8f0';
-    hCtx.lineWidth = 3.6;
+    hCtx.strokeStyle = '#f1f5f9';
+    hCtx.lineWidth = 3.8;
     hCtx.stroke();
   }
 
-  // 5. Camera FOV Scanning Cone
-  const camPt = [53, 23, 86];
-  const coneCorners = [[92, 52, 195], [16, 52, 195], [16, -10, 195], [92, -10, 195]];
+  // Stereo Camera Lens Rings on Frame Corners
+  [[-50, 22, 86], [50, 22, 86]].forEach(camL => {
+    const pc = proj3D(camL, w, h);
+    hCtx.beginPath();
+    hCtx.arc(pc.x, pc.y, 4.2 * pc.s * 0.85, 0, Math.PI * 2);
+    hCtx.fillStyle = '#020617';
+    hCtx.fill();
+    hCtx.strokeStyle = '#38bdf8';
+    hCtx.lineWidth = 1.8;
+    hCtx.stroke();
+  });
+
+  // 5. Camera FOV Scanning Frustum
+  const camPt = [50, 22, 86];
+  const coneCorners = [[90, 50, 196], [14, 50, 196], [14, -10, 196], [90, -10, 196]];
   const pCam = proj3D(camPt, w, h);
-  hCtx.lineWidth = 1.1;
+  hCtx.lineWidth = 1;
   coneCorners.forEach(cc => {
     const pc = proj3D(cc, w, h);
     hCtx.beginPath();
     hCtx.moveTo(pCam.x, pCam.y);
     hCtx.lineTo(pc.x, pc.y);
-    hCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    hCtx.strokeStyle = 'rgba(56, 189, 248, 0.30)';
     hCtx.stroke();
   });
   hCtx.beginPath();
@@ -364,9 +408,9 @@ function render3DHead() {
     else hCtx.lineTo(pc.x, pc.y);
   });
   hCtx.closePath();
-  hCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+  hCtx.fillStyle = 'rgba(56, 189, 248, 0.07)';
   hCtx.fill();
-  hCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+  hCtx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
   hCtx.stroke();
 
   // 6. Dual Signal Pathways
@@ -390,15 +434,16 @@ function render3DHead() {
       const a = pts[idx], b = pts[idx + 1];
       const pk = proj3D([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f], w, h);
       hCtx.beginPath();
-      hCtx.arc(pk.x, pk.y, 4.5, 0, Math.PI * 2);
+      hCtx.arc(pk.x, pk.y, 4.2, 0, Math.PI * 2);
       hCtx.fillStyle = color;
       hCtx.fill();
     }
   }
 
-  drawSignalLine([[53, 23, 86], [69, 20, 36], [56, 26, -12], [28, 34, -48], [0, 36, -66]], '#38bdf8', 1.2);
-  drawSignalLine([[69, 20, 36], [68, 16, -6], [66, 10, -24]], '#f59e0b', 1.6);
+  drawSignalLine([[50, 22, 86], [69, 20, 38], [56, 26, -12], [28, 34, -48], [0, 36, -66]], '#38bdf8', 1.2);
+  drawSignalLine([[69, 20, 38], [68, 16, -6], [66, 10, -24]], '#f59e0b', 1.6);
 
+  // Open-ear acoustic waves
   const earP = proj3D([66, 10, -24], w, h);
   for (let k = 0; k < 2; k++) {
     const rad = 6 + ((clock3d * 12 + k * 9) % 18);
@@ -409,14 +454,14 @@ function render3DHead() {
     hCtx.stroke();
   }
 
-  // 7. Interactive 3D Hotspots
+  // 7. Clean Callout Leader Pins
   const pinDefs = [
-    { key: 'camera',  label: '1. Kamera',     p: [53, 25, 87],  col: '#38bdf8' },
-    { key: 'compute', label: '2. İşlemci',    p: [69, 21, 34],  col: '#38bdf8' },
-    { key: 'mic',     label: '3. Mikrofon',   p: [62, 12, 64],  col: '#f59e0b' },
-    { key: 'speaker', label: '4. Hoparlör',   p: [66, 10, -24], col: '#f59e0b' },
-    { key: 'power',   label: '5. Batarya',    p: [-68, 19, 18], col: '#94a3b8' },
-    { key: 'cortex',  label: '6. V1 Korteks', p: [0, 38, -68],  col: '#34d399' }
+    { key: 'camera',  label: '1. Kamera',     p: [50, 24, 87],  col: '#38bdf8', dx: 18, dy: -16 },
+    { key: 'compute', label: '2. İşlemci',    p: [69, 21, 36],  col: '#38bdf8', dx: 20, dy: -14 },
+    { key: 'mic',     label: '3. Mikrofon',   p: [62, 11, 64],  col: '#f59e0b', dx: 18, dy: 16 },
+    { key: 'speaker', label: '4. Hoparlör',   p: [66, 10, -24], col: '#f59e0b', dx: 18, dy: 14 },
+    { key: 'power',   label: '5. Batarya',    p: [-68, 19, 18], col: '#94a3b8', dx: -86, dy: -14 },
+    { key: 'cortex',  label: '6. V1 Korteks', p: [0, 38, -68],  col: '#34d399', dx: 20, dy: -18 }
   ];
 
   clickablePins = pinDefs.map(d => ({ ...d, ...proj3D(d.p, w, h) }));
@@ -430,22 +475,31 @@ function render3DHead() {
       hCtx.stroke();
     }
     hCtx.beginPath();
-    hCtx.arc(pin.x, pin.y, sel ? 6.5 : 5, 0, Math.PI * 2);
-    hCtx.fillStyle = sel ? pin.col : '#0f172a';
+    hCtx.arc(pin.x, pin.y, sel ? 6 : 4.6, 0, Math.PI * 2);
+    hCtx.fillStyle = sel ? pin.col : '#060b16';
     hCtx.fill();
     hCtx.lineWidth = 2;
     hCtx.strokeStyle = pin.col;
     hCtx.stroke();
 
     if (show3dLabels || sel) {
-      hCtx.font = sel ? '600 12px Inter, sans-serif' : '500 11px Inter, sans-serif';
+      hCtx.font = sel ? '700 11.5px Plus Jakarta Sans, sans-serif' : '600 11px Inter, sans-serif';
       const tw = hCtx.measureText(pin.label).width;
-      const lx = pin.x + 11, ly = pin.y - 10;
-      hCtx.fillStyle = sel ? 'rgba(15, 23, 42, 0.95)' : 'rgba(15, 23, 42, 0.78)';
+      const lx = pin.x + pin.dx;
+      const ly = pin.y + pin.dy;
+
+      // Leader line
+      hCtx.beginPath();
+      hCtx.moveTo(pin.x, pin.y);
+      hCtx.lineTo(pin.dx < 0 ? lx + tw + 14 : lx, ly + 10);
       hCtx.strokeStyle = sel ? pin.col : 'rgba(148, 163, 184, 0.45)';
       hCtx.lineWidth = 1;
+      hCtx.stroke();
+
+      hCtx.fillStyle = sel ? 'rgba(8, 14, 28, 0.96)' : 'rgba(8, 14, 28, 0.80)';
+      hCtx.strokeStyle = sel ? pin.col : 'rgba(148, 163, 184, 0.32)';
       hCtx.beginPath();
-      hCtx.roundRect(lx, ly, tw + 14, 21, 5);
+      hCtx.roundRect(lx, ly, tw + 14, 21, 6);
       hCtx.fill();
       hCtx.stroke();
       hCtx.fillStyle = '#f8fafc';
@@ -457,13 +511,14 @@ function render3DHead() {
 }
 
 // =========================================================================
-// PART 2: LIVE INTERACTIVE DAILY LIFE SIMULATION STUDIO + WEBCAM + TTS
+// PART 2: LIVE INTERACTIVE DAILY LIFE CONSOLE + WEBCAM + TTS EQUALIZER
 // =========================================================================
 const povCanvas = document.getElementById('povCanvas');
 const povCtx = povCanvas.getContext('2d', { willReadFrequently: true });
 const phosCanvas = document.getElementById('phosSimCanvas');
 const phosCtx = phosCanvas.getContext('2d');
 const hiddenVideo = document.getElementById('hiddenWebcam');
+const eqIndicator = document.getElementById('eqIndicator');
 
 let currentScene = 'kitchen';
 let currentPromptIdx = 0;
@@ -475,31 +530,31 @@ let cupPos = { x: 0.68, y: 0.56, dragging: false };
 
 const SCENE_CONFIGS = {
   kitchen: {
-    hint: 'İpucu: Mavi bardağı fareyle sağa/sola/yukarı sürükleyin!',
+    hint: 'İpucu: Mavi bardağı fareyle sürükleyin!',
     prompts: [
       { q: '"Bardağımı bul."', mode: 'cup' },
       { q: '"Tezgâhta tehlikeli bir şey var mı?"', mode: 'knife' },
-      { q: '"Önümdeki tüm eşyaları say."', mode: 'all' }
+      { q: '"Önümdeki eşyaları say."', mode: 'all' }
     ]
   },
   street: {
-    hint: 'Canlı Hareket Analizi: Yaklaşan aracın hızı ve TTC süresi hesaplanıyor',
+    hint: 'Canlı Hareket: Araç hızı & TTC hesaplanıyor',
     prompts: [
-      { q: '[Proaktif Uyarı] Karşıya geçebilir miyim?', mode: 'cross' },
+      { q: '"Karşıya geçebilir miyim?"', mode: 'cross' },
       { q: '"Araç hangi yönden geliyor?"', mode: 'vector' },
       { q: '"Yaya geçidi nerede?"', mode: 'zebra' }
     ]
   },
   document: {
-    hint: 'Canlı OCR: Lazer tarama satırları gerçek zamanlı okuyor',
+    hint: 'Canlı OCR: Lazer tarayıcı satırları okuyor',
     prompts: [
-      { q: '"Bu belgenin 2. paragrafını oku."', mode: 'p2' },
-      { q: '"İlaç kullanım dozu nedir?"', mode: 'dose' },
+      { q: '"2. paragrafı oku."', mode: 'p2' },
+      { q: '"İlaç dozu nedir?"', mode: 'dose' },
       { q: '"Kontrol tarihi ne zaman?"', mode: 'date' }
     ]
   },
   room: {
-    hint: '3B SLAM Haritalama: Sol üstte canlı kuşbakışı oda haritası oluşuyor',
+    hint: '3B SLAM: Sol üstte canlı oda radarı oluşuyor',
     prompts: [
       { q: '"Bu odada neler var?"', mode: 'overview' },
       { q: '"Açık kapıya nasıl yürürüm?"', mode: 'door' },
@@ -511,13 +566,13 @@ const SCENE_CONFIGS = {
 function renderPromptButtons() {
   const wrap = document.getElementById('quickPrompts');
   if (webcamActive) {
-    wrap.innerHTML = `<span class="seg-btn active">Gerçek Kamera Akışı Aktif — Elinizi veya bir nesneyi kameraya yaklaştırın!</span>`;
+    wrap.innerHTML = `<span class="prompt-btn active">Canlı Kamera Aktif — Elinizi veya bir nesneyi kameraya gösterin!</span>`;
     return;
   }
   const cfg = SCENE_CONFIGS[currentScene];
   document.getElementById('interactionHint').textContent = cfg.hint;
   wrap.innerHTML = cfg.prompts.map((p, idx) => `
-    <button data-pidx="${idx}" class="prompt-pill seg-btn ${idx === currentPromptIdx ? 'active' : ''}">
+    <button data-pidx="${idx}" class="prompt-pill prompt-btn ${idx === currentPromptIdx ? 'active' : ''}">
       ${p.q}
     </button>
   `).join('');
@@ -665,7 +720,7 @@ window.addEventListener('pointermove', e => {
 });
 window.addEventListener('pointerup', () => cupPos.dragging = false);
 
-// Turkish Speech Synthesis
+// Turkish Speech Synthesis + Equalizer Indicator
 document.getElementById('speakBtn').addEventListener('click', () => {
   const text = document.getElementById('liveAssistantSpeech').textContent;
   if ('speechSynthesis' in window) {
@@ -673,6 +728,9 @@ document.getElementById('speakBtn').addEventListener('click', () => {
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'tr-TR';
     utter.rate = 1.02;
+    eqIndicator.classList.add('speaking');
+    utter.onend = () => eqIndicator.classList.remove('speaking');
+    utter.onerror = () => eqIndicator.classList.remove('speaking');
     window.speechSynthesis.speak(utter);
   }
 });
@@ -700,7 +758,7 @@ document.getElementById('webcamBtn').addEventListener('click', async () => {
     document.getElementById('webcamBtnText').textContent = 'Kamerayı Kapat (Senaryolara Dön)';
     renderPromptButtons();
   } catch (err) {
-    document.getElementById('interactionHint').textContent = 'Kamera izni verilemedi — İnteraktif simülasyon modu devam ediyor.';
+    document.getElementById('interactionHint').textContent = 'Kamera izni verilemedi — Simülasyon modu aktif.';
   }
 });
 
@@ -716,13 +774,13 @@ document.querySelectorAll('.plan-btn').forEach(btn => {
 });
 
 // =========================================================================
-// LIVE POV SCENE DRAWING + REAL-TIME PHOSPHENE ENCODER
+// LIVE POV SCENE RENDERER + CORTICAL PHOSPHENE MATRIX
 // =========================================================================
 let labTime = 0;
 
 function drawBoundingBox(ctx, x, y, w, h, label, color, priority) {
   ctx.strokeStyle = color;
-  ctx.lineWidth = priority ? 2.4 : 1.5;
+  ctx.lineWidth = priority ? 2.2 : 1.4;
   ctx.strokeRect(x, y, w, h);
 
   const cLen = 10;
@@ -736,7 +794,7 @@ function drawBoundingBox(ctx, x, y, w, h, label, color, priority) {
 
   ctx.font = '600 11px JetBrains Mono, monospace';
   const tw = ctx.measureText(label).width;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.fillStyle = 'rgba(6, 11, 22, 0.90)';
   ctx.fillRect(x, y - 20, tw + 12, 18);
   ctx.fillStyle = color;
   ctx.fillText(label, x + 6, y - 7);
@@ -796,7 +854,7 @@ function runLiveLabFrame() {
 
     povCtx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
     povCtx.strokeRect(12, 12, W - 24, H - 24);
-    povCtx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+    povCtx.fillStyle = 'rgba(6, 11, 22, 0.85)';
     povCtx.fillRect(18, 18, 228, 24);
     povCtx.fillStyle = '#34d399';
     povCtx.font = '600 11px JetBrains Mono, monospace';
@@ -804,18 +862,18 @@ function runLiveLabFrame() {
   }
   else if (currentScene === 'kitchen') {
     const wallGrad = povCtx.createLinearGradient(0, 0, 0, H * 0.52);
-    wallGrad.addColorStop(0, '#0f172a');
-    wallGrad.addColorStop(1, '#1e293b');
+    wallGrad.addColorStop(0, '#09101f');
+    wallGrad.addColorStop(1, '#162338');
     povCtx.fillStyle = wallGrad;
     povCtx.fillRect(0, 0, W, H * 0.52);
 
     const counterGrad = povCtx.createLinearGradient(0, H * 0.52, 0, H);
-    counterGrad.addColorStop(0, '#334155');
-    counterGrad.addColorStop(1, '#1e293b');
+    counterGrad.addColorStop(0, '#2a3950');
+    counterGrad.addColorStop(1, '#141e30');
     povCtx.fillStyle = counterGrad;
     povCtx.fillRect(0, H * 0.52, W, H * 0.48);
 
-    povCtx.strokeStyle = '#64748b';
+    povCtx.strokeStyle = '#475569';
     povCtx.lineWidth = 2;
     povCtx.beginPath();
     povCtx.moveTo(0, H * 0.52);
@@ -827,11 +885,11 @@ function runLiveLabFrame() {
     povCtx.beginPath();
     povCtx.moveTo(78, 250); povCtx.lineTo(132, 236); povCtx.lineTo(126, 246); povCtx.closePath();
     povCtx.fill();
-    povCtx.fillStyle = '#0f172a';
+    povCtx.fillStyle = '#09101f';
     povCtx.fillRect(52, 247, 28, 8);
     drawBoundingBox(povCtx, 46, 228, 94, 34, 'bicak 0.48m [DIKKAT]', '#f59e0b', currentPromptIdx === 1);
 
-    // Hot Mug
+    // Hot Steaming Mug
     povCtx.fillStyle = '#e2e8f0';
     povCtx.fillRect(210, 152, 34, 40);
     for (let s = 0; s < 3; s++) {
@@ -891,9 +949,9 @@ function runLiveLabFrame() {
     }
   }
   else if (currentScene === 'street') {
-    povCtx.fillStyle = '#0f172a';
+    povCtx.fillStyle = '#09101f';
     povCtx.fillRect(0, 0, W, H * 0.44);
-    povCtx.fillStyle = '#1e293b';
+    povCtx.fillStyle = '#182438';
     povCtx.fillRect(0, H * 0.44, W, H * 0.56);
 
     povCtx.fillStyle = 'rgba(226, 232, 240, 0.65)';
@@ -932,11 +990,13 @@ function runLiveLabFrame() {
 
     drawBoundingBox(povCtx, carX - 6, carY - 8, carW + 12, carH + 16, 'ARAC 34km/s · TTC 2.6s', '#ef4444', true);
 
-    povCtx.fillStyle = 'rgba(220, 38, 38, 0.88)';
-    povCtx.fillRect(14, 14, 265, 26);
+    povCtx.fillStyle = 'rgba(220, 38, 38, 0.90)';
+    povCtx.beginPath();
+    povCtx.roundRect(14, 14, 268, 26, 6);
+    povCtx.fill();
     povCtx.fillStyle = '#ffffff';
     povCtx.font = '700 11px Inter, sans-serif';
-    povCtx.fillText('⚠ PROAKTİF UYARI: YAKLAŞAN ARAÇ!', 22, 31);
+    povCtx.fillText('⚠ PROAKTİF UYARI: YAKLAŞAN ARAÇ!', 24, 31);
 
     const normCarX = (carX + carW * 0.5) / W;
     const normCarY = (carY + carH * 0.5) / H;
@@ -954,7 +1014,7 @@ function runLiveLabFrame() {
     }
   }
   else if (currentScene === 'document') {
-    povCtx.fillStyle = '#0f172a';
+    povCtx.fillStyle = '#09101f';
     povCtx.fillRect(0, 0, W, H);
 
     const px = 95, py = 28, pw = 290, ph = 304;
@@ -1002,10 +1062,10 @@ function runLiveLabFrame() {
     }
   }
   else if (currentScene === 'room') {
-    povCtx.fillStyle = '#0f172a';
+    povCtx.fillStyle = '#09101f';
     povCtx.fillRect(0, 0, W, H);
 
-    povCtx.fillStyle = '#1e293b';
+    povCtx.fillStyle = '#182438';
     povCtx.beginPath();
     povCtx.moveTo(0, H); povCtx.lineTo(95, 210); povCtx.lineTo(385, 210); povCtx.lineTo(W, H);
     povCtx.closePath();
@@ -1030,22 +1090,24 @@ function runLiveLabFrame() {
     drawBoundingBox(povCtx, 62, 176, 84, 104, 'ENGEL: sandalye 1.45m', '#f59e0b', true);
 
     // Top-Left Live 2D SLAM Radar Mini-Map
-    povCtx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+    povCtx.fillStyle = 'rgba(4, 8, 18, 0.90)';
     povCtx.strokeStyle = '#334155';
     povCtx.lineWidth = 1.2;
-    povCtx.fillRect(14, 14, 116, 104);
-    povCtx.strokeRect(14, 14, 116, 104);
+    povCtx.beginPath();
+    povCtx.roundRect(14, 14, 118, 104, 8);
+    povCtx.fill();
+    povCtx.stroke();
     povCtx.fillStyle = '#94a3b8';
     povCtx.font = '600 9px JetBrains Mono, monospace';
-    povCtx.fillText('3B SLAM HARİTASI', 22, 27);
-    povCtx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+    povCtx.fillText('3B SLAM HARİTASI', 22, 28);
+    povCtx.fillStyle = 'rgba(56, 189, 248, 0.20)';
     povCtx.beginPath();
-    povCtx.moveTo(72, 106); povCtx.lineTo(28, 36); povCtx.lineTo(116, 36); povCtx.closePath();
+    povCtx.moveTo(73, 106); povCtx.lineTo(28, 36); povCtx.lineTo(118, 36); povCtx.closePath();
     povCtx.fill();
     povCtx.fillStyle = '#f59e0b'; povCtx.fillRect(42, 74, 14, 14);
     povCtx.fillStyle = '#38bdf8'; povCtx.fillRect(64, 58, 22, 10);
     povCtx.fillStyle = '#34d399'; povCtx.fillRect(98, 40, 14, 6);
-    povCtx.fillStyle = '#ffffff'; povCtx.beginPath(); povCtx.arc(72, 106, 3.5, 0, Math.PI * 2); povCtx.fill();
+    povCtx.fillStyle = '#ffffff'; povCtx.beginPath(); povCtx.arc(73, 106, 3.5, 0, Math.PI * 2); povCtx.fill();
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -1063,7 +1125,7 @@ function runLiveLabFrame() {
 
   // Render Cortical Phosphene Canvas
   const pw = phosCanvas.width, ph = phosCanvas.height;
-  phosCtx.fillStyle = '#020617';
+  phosCtx.fillStyle = '#02050d';
   phosCtx.fillRect(0, 0, pw, ph);
 
   const cw = pw / cols, ch = ph / rows;
@@ -1078,7 +1140,7 @@ function runLiveLabFrame() {
       const y = (r + 0.5) * ch + jy;
 
       if (val <= 0.08) {
-        phosCtx.fillStyle = 'rgba(148, 163, 184, 0.09)';
+        phosCtx.fillStyle = 'rgba(148, 163, 184, 0.08)';
         phosCtx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
         continue;
       }
